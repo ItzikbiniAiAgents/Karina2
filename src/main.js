@@ -158,7 +158,8 @@ function revealHero() {
     .from('.hero__title .mask > span', { yPercent: 110, duration: 1.3, stagger: 0.12, ease: 'expo.out' })
     .from('.hero__lead, .hero__actions', { y: 20, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out' }, 0.35)
     .fromTo('.site-header', { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', clearProps: 'transform' }, 0.2)
-    .from('.hero__pause', { opacity: 0, duration: 0.8 }, 0.6);
+    // explicit end value: a plain .from() could read opacity 0 while the loader is still up and stay invisible
+    .fromTo('.hero__pause', { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.8, ease: 'expo.out', clearProps: 'opacity,transform' }, 0.6);
 }
 
 /* --------------------------------------------------------------------------
@@ -282,7 +283,7 @@ function setupProcess() {
     }
     // The frame turns to face you as the film comes alive
     const turn = 1 - smooth(0.1, 0.5, p);
-    frameEl.style.transform = `rotateY(${(isMobile() ? 10 : 22) * turn}deg) rotateX(${6 * turn}deg) translateZ(${-120 * turn}px)`;
+    frameEl.style.transform = `rotateY(${(isMobile() ? 6 : 10) * turn}deg) rotateX(${3 * turn}deg) translateZ(${-60 * turn}px)`;
     bar.style.transform = `scaleX(${p})`;
   }
 
@@ -328,6 +329,7 @@ function setupCards() {
   const applyFilter = (f) => {
     cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.cat !== f; if (c.hidden) stop(c); });
     grid.classList.toggle('is-filtered', f !== 'all');
+    grid.scrollLeft = 0; // mobile: the grid is a swipe row, start from the first card again
     ScrollTrigger.refresh();
   };
   filters.forEach((btn) => btn.addEventListener('click', () => {
